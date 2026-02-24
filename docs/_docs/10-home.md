@@ -23,6 +23,6 @@ SAP-Plus uses some of the basic design of the Ben Eater build and adds the follo
 This build shares a lot of similarities with the [NQSAP-PCB TTL computer](https://tomnisbet.github.io/nqsap-pcb/), but is simplified in the following ways:
 
 * All through-hole parts, no surface mount soldering required
-* Simplified [ALU](docs/alu/) with only a few simple operations
-* Simplified flags implementation with Carry and Zero flags
+* Basic [ALU](docs/alu/) with only a few operations
+* Only two flags imlpemented: Carry and Zero
 * No dedicated index registers or shift register (SP can be used as an index register)

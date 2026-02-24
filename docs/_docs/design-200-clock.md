@@ -17,15 +17,15 @@ The Clock Module provides the master timing signal (CLK) for the system. The clo
 
 The initial version of the system clock was very similar in capabilities to the [Ben Eater SAP-1 clock](https://eater.net/8bit/clock).  A version 2.0 redesign was done to address the [clock-reset issue](../clock-reset-issue/).  The primary change for version 2.0 was the addition of a clock divider to synchronize the astable clock with the reset and hold signals.  The divider also allows the clock to have a number of different frequency ranges, selectable by a set of jumpers.
 
-In addition to the divider, the clock redesign also added a wider clock frequency range, finer control of the frequency selection, and input for an external clock signal.
+In addition to the divider, the clock redesign also added a wider clock frequency range, finer control of the frequency selection, and an external clock signal input.
 
-The SAP-1 clock uses a 1M potentiometer to select the clock frequency.  This give a range of approximately 0.3Hz to 550Hz, but the use of a single control means that can be difficult to dial in a desired setting.  Typically, the most useful setting is between 1Hz and 20Hz, but this  range is contained in just a small part of the potentiometer's travel.
+The SAP-1 clock uses a 1M potentiometer to select the clock frequency.  This give a range of approximately 0.3Hz to 550Hz, but the use of a single control means that can be difficult to dial-in a desired setting.  The most useful clock to observe the computer's operstion is between 1Hz and 20Hz, but this range is contained in just a small part of the potentiometer's travel.
 
 The SAP-Plus clock makes three changes that allow for a larger frequency range and finer control over its selection:
 
 * Clock divider that offers four frequency bands
 * RANGE switch to select between two primary capacitor values
-* Speed adjustment potentiomter reduced from 1M Ohm range to 100K to give finer control within the range
+* Speed adjustment potentiomter reduced from 1M Ohm range to 100K to give finer control within the selected range
 
 By selecting a clock divider and using the RANGE switch, the following frequency bands can be selected:
 

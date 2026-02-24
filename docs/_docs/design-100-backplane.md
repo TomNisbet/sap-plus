@@ -8,7 +8,10 @@ The SAP-Plus backplane and interconnect design is based on an [8-bit PCB impleme
 by
 djh82uk](https://www.reddit.com/r/beneater/comments/pn4j6j/finally_complete_with_all_bugs_fixed/)
 
-The system is built from three types of boards.  The Backplane board is a passive base board with a generic 40 pin bus.  Module boards have the functional circuitry for the computer, like the registers, ALU, or Program Counter.  Module boards plug into the bus connectors on the Backplane board.  A single Backplane can hold three Module boards.  Bus Connector boards connect two adjacent Backplane boards, extending the system vertically to accomodate additional modules.  
+The system is built from three types of boards.
+* The Backplane board is a passive base board with a generic 40 pin bus.
+* Module boards have the functional circuitry for the computer, like the registers, ALU, or Program Counter.  Module boards plug into the bus connectors on the Backplane board.  A single Backplane can hold three Module boards.
+* Bus Connector boards connect two adjacent Backplane boards, extending the system vertically to accomodate additional modules.  
 
 In addition to the bus signals, which connect to all modules, the Backplane board also has interconnect headers that allow signals to be passed between two adjacent Module boards.
 
@@ -41,23 +44,25 @@ A pair of 2x8 pin headers is provided between each board to make module-to-modul
 
 Note that the interconnects are not connected all the way across the backplane.  If the A module and C module need to talk, the signals will need to route through the B module.  Because the interconnects do not connect all the way across, it is possible that the A and B modules could use a different set of interconnects as the B and C modules.
 
-There are no module-specific interconnects vertically, so related boards must share the same backplane board to leverage the horizontal interconnects.
+There are no module-specific interconnects vertically. Related Module boards that need additional connections not provided by the bus must share the same Backplane board to leverage the horizontal interconnects.
 
 ## Bus connectors
 
 [![Backplane](../../assets/images/backplane-with-connectors.jpg "backplane")](../../assets/images/backplane-with-connectors.jpg)
 
-The Bus Connector boards connect Backplane boards together to expand the computernvertically. Three connectors are used between each pair of backplane boards.  The bus connectors wire all 40 lines top-to-bottom.
+The Bus Connector boards connect Backplane boards together to expand the computer vertically. Three connectors are used between each pair of backplane boards.  The bus connectors wire all 40 lines top-to-bottom.
 
 ## Data LEDs and termination
 
-A second version of the Bus Connector boards has space to populate 8 LEDs to show values on the data bus. 
+A second version of the Bus Connector boards has space to populate LEDs and a resistor network.  This can be built in two different configurations:
 
-With the board flipped and the pin headers installed on the other side, the LEDs can be replaced by jumper wires and the resistor network can provide data bus termination to ensure that the bus will ready all zeroes when no device is driving it.
+* With 8 LEDs and a resistor network installed, the Bus Connector board displays the values on the data bus. 
+
+* With the board flipped and the pin headers installed on the other side, the LEDs are replaced by jumper wires and the resistor network provides data bus termination to ensure that the bus will read all zeroes when no device is driving it.
 
 Unlike the backplane and generic bus connector boards, the LED boards assume that eight specific pins on the 40-pin connector are connected to the data bus, so they are specific to the SAP-Plus design.
 
-Note that an LED board with no LEDs or resistors installed will still function as a bus connector. There is no reason that the dedicated bus connector boards are needed other than aesthetics.
+Note that an LED board with no LEDs or resistors populated will still function as a bus connector. There is no reason that the dedicated bus connector boards are needed other than aesthetics.
 
 ## 40-pin bus signals
 

@@ -4,7 +4,7 @@
 import argparse
 import os
 
-__version__="1.3"
+__version__="1.4"
 
 epilog = """
 A C++ header file is created with the code bytes.  If the input file is named test.asm then
@@ -14,7 +14,7 @@ non-contiguous code blocks.  Multiple blocks are supported in the output of the 
 
 parser = argparse.ArgumentParser(description="World's Worst Assembler", epilog=epilog)
 parser.add_argument('-a', '--arrays', action='store_true', help="write memory as Python arrays")
-parser.add_argument('-l', '--list', action='store_true', help="write a human-readale listing")
+parser.add_argument('-l', '--list', action='store_true', help="write a human-readable listing")
 parser.add_argument('-m', '--monitor', action='store_true', help="write Insert commands for Monitor CLI")
 parser.add_argument('-v', '--version', action='version', version="%(prog)s v" +__version__+"")
 parser.add_argument("filename", help="Input file name")
@@ -52,7 +52,7 @@ class AssemblerError(Exception):
 #
 # An optional list file can be printed to stdout.
 #
-# The mem arrary is maintined as a dictionary of lists of bytes indexed by a starting address.  This can be
+# The mem array is maintined as a dictionary of lists of bytes indexed by a starting address.  This can be
 # printed out as a series of Insert commands for the Loader/Monitor.
 def assemble(pass2):
     code = 0
@@ -166,7 +166,7 @@ def printMonitor(mem):
 
 # printArrays
 #
-# Print the code memory contents as a series of Insert commands for the Loader/Monitor.
+# Print the code memory contents as a series of python arrays.
 # Multiple, non-contiguous code blocks are supported.
 def printArrays(mem):
     step = 8

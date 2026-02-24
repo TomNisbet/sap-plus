@@ -22,9 +22,11 @@ The PC is reset back to zero whenever _RST_ is asserted.  After a reset, program
 
 The Stack Pointer (SP) is an 8-bit register implemented using a pair of 74LS193 4-bit up/down counters.  New values are clocked into the SP from the data bus when the Write Stack (_WS_) signal is asserted.  The value of the SP is read to the bus when the Read Stack (_RS_) signal is asserted.  
 
-The SP enables new instructions to push and pull registers (_PHA_, _PLA_) and to call and return from subroutines (_JSR_, _RTS_).  There are also instructions to load the SP to and from the A register using the _TAS_ and _TSA_ instructions.  If no stack operations are needed, the SP can also be used as a general-purpose register.
+The SP enables instructions to push and pull registers (_PHA_, _PLA_) and to call and return from subroutines (_JSR_, _RTS_).  There are also instructions to load the SP to and from the A register using the _TAS_ and _TSA_ instructions.  
 
-The _CLR_ signal is not used to reset the SP at system reset, so the SP always starts in an unknown state.  This isn't a problem, because any programs that use the stack will want to initialize it to point to a free memory area before any stack operations are performed.
+If no stack operations are needed, the SP can also be used as a general-purpose register or as an index register.  The _LAX_, _SAX_, _DCS_, and _INS_, instructions can be used for indexing.
+
+The _CLR_ signal is not used to reset the SP at system reset, so the SP always starts in an unknown state.  This isn't a problem, because programs that use the stack will want to initialize it to point to a free memory area before any stack operations are performed.
 
 [![Program Counter and Stack Pointer Schematic](../../assets/images/pc-sp-schematic-small.png "program counter and stack pointer")](../../assets/images/pc-sp-schematic.png)
 

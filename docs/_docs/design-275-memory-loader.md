@@ -54,7 +54,7 @@ These switches place an 8-bit value on the bus when the Loader is in the WRAM st
 
 ### Clock Button
 
-The Clock Button generates a single system CLK pulse on the LD_C pin.  This drives the system CLK line when the loader is active.  It also toggles the Loader state between WMAR and WRAM when in Write Mode.
+The Clock Button generates a single system CLK pulse on the LD_C pin.  This drives the system CLK line when the loader is active.  Each CLK pulse also toggles the Loader state between WMAR and WRAM when in Write Mode.
 
 ### Set Address Button
 
@@ -92,29 +92,52 @@ In Read Mode, the flip-flop is held in reset, so the Loader is always in the WMA
 
 [![Memory Loader Components](../../assets/images/memory-loader-components.jpg "memory loader")](../../assets/images/memory-loader-components.jpg)
 
-The Memory Loader connects to the SAP-Plus using a dedicated Memory Loader Interface Module.  A 20-pin ribbon cable between the two carries the power signals from the SAP-Plus to the loader and carries the data and control signals from the loader to the SAP-Plus.  The Interface Module is little more than an interface to the 40-pin bus, plus two 74LS245 bus transceivers that block the Memory Loader's control signals when the loader is not active.
+The Memory Loader connects to the SAP-Plus using a dedicated Memory Loader Interface Module.  The Interface Module shares interconnects with the Microcode Module, so the Loader must be in a backplane A spot adjacent to the Microcode Module.
+
+A 20-pin ribbon cable between the Loader and Interface modules carries the power signals from the SAP-Plus to the loader and carries the data and control signals from the loader to the SAP-Plus.  The Interface Module is little more than an interface to the 40-pin bus, plus two 74LS245 bus transceivers that block the Memory Loader's control signals when the loader is not active.
 
 [![Memory Loader Interface](../../assets/images/memory-loader-interface-module.jpg "memory loader")](../../assets/images/memory-loader-interface-module.jpg)
 
 One of the bus transceivers drives the chip-select control signals that connect to the Microcode ROM Module.  This transceiver is hard-wired to select either the MAR or the RAM for writing, depending on the state of the WMAR and WRAM signals.  The other transceiver drives the miscellaneous control signals.  A jumper block is provided to allow each signal to be wired high or low when the loader is active.  By default, most signals should be low.  The N signal can be set high instead, so that the Step Counter is held in reset while the loader is active.  This prevents that counter's LEDs from cycling during each CLK pulse.  The CX signal can also be set high or low to select between program or data memory.
 
+[![Memory Loader Interface schematic](../../assets/images/memory-loader-interface-schematic.png "memory loader interface schematic")](../../assets/images/memory-loader-interface-schematic.png)
+
 ## SAP-1 Interfacing
 
-All of the connections needed to interface the Memory Loader are present on the 20-pin J1 connector.  They can be easily connected to a SAP-1 using male-to-female Dupont breadboard jumper wires.  Make the following connections:
+All of the connections needed to interface the Memory Loader are present on the 20-pin J1 connector.  They can be easily connected to a SAP-1 using male-to-female Dupont breadboard jumper wires.  
 
-* Connect all Vcc signals from the loader to +5V on the SAP-1
-* Connect all GND signals between the loader and SAP-1
-* Connect the loader D0..D7 signals to the SAP-1 data bus
+The [Ben Eater RAM module](https://eater.net/8bit/ram) uses four 74LS157 1-to-2 selectors to load the RAM and MAR from the data bus or from data switches.  The Memory Loader can be interfaced by removing the switches and using the existing selectors.
 
-Locate the SAP-1 Microcode ROM that drives the MI and RI signals and make the following changes:
+To start, make the following connections:
 
-* Remove the Microcode ROM's jumper from GND to the OE signal (pin 20) and connect the OE pin to the loader's LD-ACT signal (do not use the ~LD_ACT signal, use the one next to the WMAR pin)
-* Connect the loader WRAM pin to the ROM pin that drives the RI signal
-* Connect the loader WMAR pin to the ROM pin that drives the MI signal
+* Connect all Vcc signals from the loader to +5V on the SAP-1.
+* Connect all GND signals between the loader and SAP-1.
+* Disconnect the PROG wire from the switch on the SAP-1 and connect it to the active-low ~LD_ACT signal from the loader.
 
-Note that the WRAM and WMAR pins connect to the ROM pins that drive the signal inverters, they should not connect to the inverter outputs.
-{: .notice--warning}
+With this complete, the loader can now control the selectors.  
 
-The six remaining ROM output pins (other than RI and MI) need resistors to pull their signals to ground.  When the LD-ACT signal is asserted, the ROM's OE will be disabled and the ROM will not drive any of its output pins.  The six pins not connected to the loader each need a 1K resistor connected between the ROM pin and GND.  These pull-down resistors will cause the control signals that the loader is not driving to all be inactive when the loader is enabled.
+To connect the RAM 
 
-The loader has its own Clock button that creates a CLK pulse, just like the button on the SAP-1.  This CLK pulse is used by the loader itself, but it is also needed by the RAM and MAR on the SAP-1.  The easiest way to interface this is with a 74LS32 OR gate.  There may already be a spare one on the clock breadboard.  The existing CLK signal from the SAP-1 Clock Module connects to one input of the OR gate.  The loader LD-CLK signal connects to the other OR input.  The output of the OR gate is the new CLK signal that connects to the rest of the SAP-1.  This allows the Loader to generate the master clock signal when it is active and allows the SAP-1 clock to generate the signal when the loader is inactive.
+* Remove the 8-position DIP switch and connect the loader D0..D7 signals to the switch inputs of the selectors.
+* There is a NAND gate that combines the CLK and RI signals.  The output of the gate feeds another 74LS157 selector.  Move the gate to the other side of the selector so that NAND inputs are CLK and the output of the selector and the NAND output drives the RAM WE signal.
+* Connect RI to the selector input where the NAND gate was.
+* Disconnect the pushbutton and connect the loader's WRAM signal to the selector input.
+
+The MAR connections are a little more difficult.  The LOAD selector in the MAR circuit feeds the RAM address lines from either the 74LS173 MAR outputs or from the switches.  To use the loader, the MAR moves to the other side of the selector so that the MAR outputs drive the RAM address lines and the MAR inputs are either the data bus or the loader's data lines.
+
+* Connect the outputs of the MAR to the RAM address lines.
+* Connect the system data bus D0..D3 to the selector inputs where the MAR outputs were previously connected.
+* Remove the 4-position switch and connect the loader's D0..D3 lines to the other set of selector inputs.
+* Remove the MI connection from the 74LS173 MAR and connect it to an input of one of the unused channels on the 74LS157 selector that is driving the RAM's WE pin.
+* Connect the output of that selector channel to the MAR's enable lines that were previously connected to MI.
+* Connect WRAM (which is acting as an active-low WMAR) from the loader to the other selector channel input.
+
+The loader has its own Clock button that creates a CLK pulse, just like the button on the SAP-1.  This CLK pulse is used by the loader itself, but it is also needed by the RAM and MAR on the SAP-1.  The easiest way to interface this is with a 74LS32 OR gate.  There may already be a spare one on the clock breadboard.  
+
+* Connect the existing CLK signal from the SAP-1 Clock Module to one input of the OR gate.  
+* Connect the loader LD-CLK signal to the other OR input.
+* The output of the OR gate is the new CLK signal that connects to the rest of the SAP-1.
+
+This allows the Loader to generate the master clock signal when it is active and allows the SAP-1 clock to generate the signal when the loader is inactive.
+
+If a spare OR gate is not available, the CLK signal could also be selected using another spare channel of the 74LS157 that is selecting the MI and RI signals.

@@ -4,7 +4,7 @@ permalink: /docs/ir-sc/
 excerpt: "Instruction Register and Step Counter for the SAP-Plus computer"
 ---
 
-The Instruction Register (IR) and Step Counter (SC) provide a 12-bit address for the microcode ROMs.  The MA0..MA11 bits are carried on the Interconnect Bus, so the Microcode Module and IR-SC Module must be placed in adjacent backplane slots.
+The Instruction Register (IR) and Step Counter (SC) provide a 12-bit address for the microcode ROMs.  The MA0..MA11 bits are carried on the Interconnect Bus, so the Microcode Module and IR-SC Module must be placed in adjacent B and C backplane slots.
 
 [![Instruction Register and Step Counter](../../assets/images/ir-sc-module-small.png "Instruction Register and Step Counter")](../../assets/images/ir-sc-module.png)
 
@@ -33,7 +33,7 @@ The Instruction Register (IR) is an 8-bit, write-only register that loads on the
 
 The IR does not start with a known value after power-up or reset, so the first opcode executed is not deterministic.  This is not a problem, because the first two microinstruction steps of all instructions are identical.  The first step (T0) loads the PC value into the MAR.  The PC is cleared after reset, so the value placed into the MAR will always be zero after reset.  The second microinstruction step (T1) reads the opcode from RAM at adress zero and writes it into the IR.  The IR now has the correct opcode value for the first instruction, so the third microinstruction step (T2) will be executing the correct microcode.
 
-### double buffering
+### Double Buffering
 
 The Instruction Register is double buffered to reduce [glitches when the EEPROM address lines change](../eeprom-glitch/).  In the non-buffered design, the EEPROM outputs will be in an unknown state for about 100ns when the Step Counter address changes on every falling edge of the system clock.  In addition, the outputs will also glitch on the rising edge of the clock at microinstruction step T1 when the IR is loaded with the new opcode.  In a traditional SAP design, the outputs would also glitch on any rising clock edge that changes the Flags Register contents.
 

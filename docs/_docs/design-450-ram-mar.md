@@ -18,7 +18,7 @@ Some SAP designs have a dedicated loader circuit that is part of the RAM and MAR
 
 The MAR is read-only, using a single 74LS377 register that is loaded from the data bus using the Write MAR (_WM_) signal.  
 
-The use of separate data and code areas via the _MX_ signal means that the SAP-Plus does not support self-modifying code because the register load and store operations work in a RAM block that is separate from the program storage block.
+The use of separate data and code areas via the _MX_ signal means that the SAP-Plus does not support self-modifying code because the register load and store operations access a RAM block that is separate from the program storage block.
 
 ## RAM Implementation
 
